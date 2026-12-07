@@ -28,6 +28,7 @@ import io.github.wiiznokes.gitnote.ui.screen.app.aulas.SendLessonScreen
 import io.github.wiiznokes.gitnote.ui.screen.app.aulas.LessonHistoryScreen
 import io.github.wiiznokes.gitnote.ui.screen.app.triade.TriadeScreen
 import io.github.wiiznokes.gitnote.ui.screen.app.materials.MaterialsScreen
+import io.github.wiiznokes.gitnote.agenda.AgendaScreen
 import io.github.wiiznokes.gitnote.ui.screen.settings.SettingsNav
 import io.github.wiiznokes.gitnote.ui.utils.crossFade
 import io.github.wiiznokes.gitnote.ui.utils.slide
@@ -40,6 +41,10 @@ fun AppScreen(
     appDestination: AppDestination,
     openMaterialId: String? = null,
     onMaterialOpened: () -> Unit = {},
+    openAgendaEventId: Long? = null,
+    openAgendaCalendarId: Long? = null,
+    openAgendaEventStart: Long? = null,
+    onAgendaEventOpened: () -> Unit = {},
     onCloseRepo: () -> Unit,
     runtimeReadOnly: Boolean = false,
     syncRevision: Long = 0L,
@@ -88,6 +93,13 @@ fun AppScreen(
         }
     }
 
+    LaunchedEffect(openAgendaEventId, openAgendaCalendarId) {
+        if (openAgendaEventId != null) {
+            navController.navigate(AppDestination.Agenda(openAgendaEventId, openAgendaCalendarId, openAgendaEventStart))
+            onAgendaEventOpened()
+        }
+    }
+
     NavBackHandler(navController)
 
     AnimatedNavHost(
@@ -123,6 +135,7 @@ fun AppScreen(
                     onMaterialsClick = {
                         navController.navigate(AppDestination.Materials())
                     },
+                    onAgendaClick = { navController.navigate(AppDestination.Agenda()) },
                 )
             }
 
@@ -131,6 +144,14 @@ fun AppScreen(
             is AppDestination.LessonHistory -> LessonHistoryScreen(onBack = { navController.pop() })
 
             is AppDestination.Triade -> TriadeScreen(onBack = { navController.pop() })
+
+            is AppDestination.Agenda -> AgendaScreen(
+                onBack = { navController.pop() },
+                eventId = it.eventId,
+                calendarId = it.calendarId,
+                eventStart = it.eventStart,
+                runtimeReadOnly = runtimeReadOnly,
+            )
 
             is AppDestination.Materials -> MaterialsScreen(
                 onBack = { navController.pop() },
@@ -213,7 +234,8 @@ private object AppNavTransitionSpec : NavTransitionSpec<AppDestination> {
             AppDestination.Home -> crossFade()
             AppDestination.SendLesson,
             AppDestination.LessonHistory,
-            AppDestination.Triade -> crossFade()
+            AppDestination.Triade,
+            is AppDestination.Agenda -> crossFade()
             is AppDestination.Materials -> crossFade()
             is AppDestination.Edit -> crossFade()
             AppDestination.Grid -> {

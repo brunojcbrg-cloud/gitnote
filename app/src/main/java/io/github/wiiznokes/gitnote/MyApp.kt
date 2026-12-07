@@ -5,6 +5,7 @@ import android.util.Log
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import io.github.wiiznokes.gitnote.aulas.LessonHistoryWorker
+import io.github.wiiznokes.gitnote.agenda.AgendaNotifier
 import io.github.wiiznokes.gitnote.atualizador.UpdateCoordinator
 
 const val TAG = "MyApp (Application)"
@@ -26,6 +27,10 @@ class MyApp : Application() {
 
         scope.launch {
             appModule.appPreferences.preload()
+            AgendaNotifier.programar(
+                this@MyApp,
+                appModule.appPreferences.notificarAgenda.get(),
+            )
             UpdateCoordinator.limparAvisoVencido(this@MyApp)
             UpdateCoordinator.schedule(
                 this@MyApp,

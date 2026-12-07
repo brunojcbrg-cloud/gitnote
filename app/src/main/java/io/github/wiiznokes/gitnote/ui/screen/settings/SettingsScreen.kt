@@ -29,6 +29,7 @@ import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.navigate
 import io.github.wiiznokes.gitnote.BuildConfig
 import io.github.wiiznokes.gitnote.MainActivity
+import io.github.wiiznokes.gitnote.agenda.AgendaNotifier
 import io.github.wiiznokes.gitnote.R
 import io.github.wiiznokes.gitnote.data.PrazoDaTrava
 import io.github.wiiznokes.gitnote.atualizador.UpdateCoordinator
@@ -64,6 +65,22 @@ fun SettingsScreen(
         title = stringResource(id = R.string.settings),
         onBackClick = onBackClick,
     ) {
+
+        SettingsSection(title = "Agenda") {
+            val context = LocalContext.current
+            val notificarAgenda by vm.prefs.notificarAgenda.getAsState()
+            ToggleableSettings(
+                title = "Notificar eventos da agenda pelo Life SO",
+                subtitle = "O app Google Agenda também pode avisar. Desative os avisos duplicados nos eventos do Google Agenda.",
+                checked = notificarAgenda,
+                onCheckedChange = { ativado ->
+                    vm.update {
+                        vm.prefs.notificarAgenda.update(ativado)
+                        AgendaNotifier.definirAtivado(context, ativado)
+                    }
+                },
+            )
+        }
 
         SettingsSection(
             title = stringResource(R.string.user_interface)

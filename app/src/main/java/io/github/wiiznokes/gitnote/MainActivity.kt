@@ -93,6 +93,9 @@ class MainActivity : FragmentActivity() {
     private var pendente: ((Boolean) -> Unit)? = null
     private var mainViewModel: MainViewModel? = null
     private var pendingMaterialId by mutableStateOf<String?>(null)
+    private var pendingAgendaEventId by mutableStateOf<Long?>(null)
+    private var pendingAgendaCalendarId by mutableStateOf<Long?>(null)
+    private var pendingAgendaEventStart by mutableStateOf<Long?>(null)
     private var aguardandoPermissaoDeInstalar = false
     private val autenticadores = BiometricManager.Authenticators.BIOMETRIC_STRONG or
         BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -165,6 +168,11 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         Log.d(TAG, "onCreate")
         pendingMaterialId = intent.getStringExtra(EXTRA_OPEN_MATERIAL_ID)
+        if (intent.getBooleanExtra("abrir_agenda", false)) {
+            pendingAgendaEventId = intent.getLongExtra("agenda_evento_id", -1L).takeIf { it >= 0 }
+            pendingAgendaCalendarId = intent.getLongExtra("agenda_calendario_id", -1L).takeIf { it >= 0 }
+            pendingAgendaEventStart = intent.getLongExtra("agenda_evento_inicio", -1L).takeIf { it >= 0 }
+        }
         // Recriação (girar a tela) e abertura pelos recentes trazem o mesmo
         // intent de volta; só o toque de verdade na notificação conta.
         if (savedInstanceState == null &&
@@ -285,6 +293,10 @@ class MainActivity : FragmentActivity() {
                                         appDestination = destination.appDestination,
                                         openMaterialId = pendingMaterialId,
                                         onMaterialOpened = { pendingMaterialId = null },
+                                        openAgendaEventId = pendingAgendaEventId,
+                                        openAgendaCalendarId = pendingAgendaCalendarId,
+                                        openAgendaEventStart = pendingAgendaEventStart,
+                                        onAgendaEventOpened = { pendingAgendaEventId = null; pendingAgendaCalendarId = null; pendingAgendaEventStart = null },
                                         runtimeReadOnly = syncState is StartupSyncState.Syncing ||
                                             syncState is StartupSyncState.Failed,
                                         syncRevision = revision,
@@ -489,6 +501,13 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         Log.d(TAG, "onNewIntent $intent")
+
+        if (intent.getBooleanExtra("abrir_agenda", false)) {
+            pendingAgendaEventId = intent.getLongExtra("agenda_evento_id", -1L).takeIf { it >= 0 }
+            pendingAgendaCalendarId = intent.getLongExtra("agenda_calendario_id", -1L).takeIf { it >= 0 }
+            pendingAgendaEventStart = intent.getLongExtra("agenda_evento_inicio", -1L).takeIf { it >= 0 }
+            return
+        }
 
         if (tratarPedidoDeAtualizacao(intent)) return
 

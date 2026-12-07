@@ -22,6 +22,9 @@ sealed interface AppDestination : Parcelable {
     data object Triade : AppDestination
 
     @Parcelize
+    data class Agenda(val eventId: Long? = null, val calendarId: Long? = null, val eventStart: Long? = null) : AppDestination
+
+    @Parcelize
     data class Materials(val initialMaterialId: String? = null) : AppDestination
 
     @Parcelize

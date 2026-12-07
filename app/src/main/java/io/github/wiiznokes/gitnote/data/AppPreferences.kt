@@ -145,6 +145,7 @@ class AppPreferences(
     }
 
     val dynamicColor = booleanPreference("dynamicColor", true)
+    val notificarAgenda = booleanPreference("notificarAgenda", true)
     val theme = enumPreference("theme", Theme.SYSTEM)
 
     val isInit = booleanPreference("isInit", false)
