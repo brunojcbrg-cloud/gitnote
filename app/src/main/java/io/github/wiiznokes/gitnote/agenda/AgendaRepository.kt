@@ -74,44 +74,43 @@ class AgendaRepository(private val context: Context) {
         )
         val inicioUri = ContentUris.appendId(CalendarContract.Instances.CONTENT_URI.buildUpon(), inicio)
         val intervaloUri = ContentUris.appendId(inicioUri, fim).build()
-        val c = CalendarContract.Instances
         val projecao = arrayOf(
-            c.EVENT_ID,
-            c.CALENDAR_ID,
-            c.TITLE,
-            c.BEGIN,
-            c.END,
-            c.ALL_DAY,
-            c.EVENT_LOCATION,
-            c.DESCRIPTION,
+            CalendarContract.Instances.EVENT_ID,
+            CalendarContract.Instances.CALENDAR_ID,
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY,
+            CalendarContract.Instances.EVENT_LOCATION,
+            CalendarContract.Instances.DESCRIPTION,
         )
         val bruto = resolver.query(
             intervaloUri,
             projecao,
             null,
             null,
-            "${c.BEGIN} ASC",
+            "${CalendarContract.Instances.BEGIN} ASC",
         )?.use { cursor ->
             buildList {
                 while (cursor.moveToNext()) {
-                    val calendarioId = cursor.long(c.CALENDAR_ID)
+                    val calendarioId = cursor.long(CalendarContract.Instances.CALENDAR_ID)
                     val calendario = calendars[calendarioId] ?: continue
-                    val eventId = cursor.long(c.EVENT_ID)
-                    val descricao = cursor.text(c.DESCRIPTION)
+                    val eventId = cursor.long(CalendarContract.Instances.EVENT_ID)
+                    val descricao = cursor.text(CalendarContract.Instances.DESCRIPTION)
                     val classLink = Regex("https://classroom\\.google\\.com/[^\\s<>]+", RegexOption.IGNORE_CASE)
                         .find(descricao)?.value?.trimEnd('.', ')', ']', ',')
                     add(
                         AgendaEvento(
                             id = eventId,
                             calendarioId = calendarioId,
-                            titulo = cursor.text(c.TITLE).ifBlank { "(sem título)" },
-                            inicio = cursor.long(c.BEGIN),
-                            fim = cursor.long(c.END),
-                            diaInteiro = cursor.int(c.ALL_DAY) == 1,
+                            titulo = cursor.text(CalendarContract.Instances.TITLE).ifBlank { "(sem título)" },
+                            inicio = cursor.long(CalendarContract.Instances.BEGIN),
+                            fim = cursor.long(CalendarContract.Instances.END),
+                            diaInteiro = cursor.int(CalendarContract.Instances.ALL_DAY) == 1,
                             calendario = calendario.nome,
                             conta = calendario.conta,
                             cor = calendario.cor,
-                            local = cursor.text(c.EVENT_LOCATION),
+                            local = cursor.text(CalendarContract.Instances.EVENT_LOCATION),
                             descricao = descricao,
                             classroomLink = classLink,
                             lembrete = descricao.contains("[lifeso:lembrete]", ignoreCase = true),
