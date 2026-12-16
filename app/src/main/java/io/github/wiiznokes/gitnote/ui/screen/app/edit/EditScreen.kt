@@ -56,6 +56,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.wiiznokes.gitnote.R
 import io.github.wiiznokes.gitnote.MyApp
 import io.github.wiiznokes.gitnote.data.room.Note
+import io.github.wiiznokes.gitnote.excalidraw.ehDesenhoExcalidraw
+import io.github.wiiznokes.gitnote.ui.screen.app.excalidraw.VisorExcalidraw
 import io.github.wiiznokes.gitnote.manager.ExtensionType
 import io.github.wiiznokes.gitnote.manager.extensionType
 import io.github.wiiznokes.gitnote.ui.component.RequestConfirmationDialog
@@ -103,6 +105,25 @@ fun EditScreen(
         }
     }
     val note = openedNote ?: return
+
+    // Desenho do Excalidraw abre no visor somente leitura; "ver como texto" cai
+    // no editor de sempre. Nota não salva restaurada (EditParams.Saved) e nota
+    // nova seguem direto para o editor.
+    var desenhoComoTexto by rememberSaveable(note.relativePath) { mutableStateOf(false) }
+    val ehDesenho = remember(note.relativePath, note.content) {
+        ehDesenhoExcalidraw(note.relativePath, note.content)
+    }
+    if (ehDesenho && !desenhoComoTexto &&
+        editParams is EditParams.Idle && editParams.editType == EditType.Update
+    ) {
+        VisorExcalidraw(
+            note = note,
+            syncRevision = syncRevision,
+            onBack = onFinished,
+            onVerComoTexto = { desenhoComoTexto = true },
+        )
+        return
+    }
 
     val extension = editParams.fileExtension()
 
