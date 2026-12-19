@@ -20,6 +20,22 @@
 
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
+    <!--
+        Avisos do SPX. DUMP e PACKAGE_USAGE_STATS nao podem ser pedidas na tela: sao
+        concedidas uma unica vez pelo PC (adb shell pm grant) e servem so para ler a
+        lista de avisos recebidos do Google Play Services (avisospx/ListaDePush.kt).
+    -->
+    <uses-permission android:name="android.permission.DUMP" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <queries>
+        <package android:name="com.shopee.spx.driver.brazil" />
+    </queries>
+
     <application
         android:name=".MyApp"
         android:allowBackup="false"
@@ -58,6 +74,26 @@
         <receiver
             android:name=".atualizador.UpdateInstallReceiver"
             android:exported="false" />
+
+        <activity
+            android:name=".avisospx.AlarmeSpxActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.GitNote"
+            android:turnScreenOn="true" />
+
+        <receiver
+            android:name=".avisospx.AvisosSpxReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
 
     </application>
 

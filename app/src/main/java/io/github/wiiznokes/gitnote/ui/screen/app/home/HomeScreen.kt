@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -52,6 +53,7 @@ fun HomeScreen(
     onSettingsClick: () -> Unit,
     onTriadeClick: () -> Unit,
     onMaterialsClick: () -> Unit,
+    onAvisosSpxClick: () -> Unit,
 ) {
     Scaffold(
         contentWindowInsets = WindowInsets.safeContent,
@@ -117,6 +119,13 @@ fun HomeScreen(
                 title = "Tríade",
                 detail = "O que já chegou ao PC, ao celular e à web",
                 onClick = onTriadeClick,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            HomeFunctionCard(
+                icon = Icons.Filled.NotificationsActive,
+                title = "Avisos do SPX",
+                detail = "Toca um alarme quando chegar algo do SPX",
+                onClick = onAvisosSpxClick,
             )
             Spacer(modifier = Modifier.height(12.dp))
             HomeFunctionCard(

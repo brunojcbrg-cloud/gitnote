@@ -6,6 +6,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import io.github.wiiznokes.gitnote.aulas.LessonHistoryWorker
 import io.github.wiiznokes.gitnote.atualizador.UpdateCoordinator
+import io.github.wiiznokes.gitnote.avisospx.AvisosSpx
 
 const val TAG = "MyApp (Application)"
 
@@ -22,6 +23,7 @@ class MyApp : Application() {
 
         appModule = AppModuleImpl(this)
         LessonHistoryWorker.schedule(this)
+        AvisosSpx.garantirProgramado(this)
 
 
         scope.launch {

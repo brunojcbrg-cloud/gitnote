@@ -15,6 +15,7 @@ import dev.olshevski.navigation.reimagined.pop
 import dev.olshevski.navigation.reimagined.rememberNavController
 import io.github.wiiznokes.gitnote.helper.NoteSaver
 import io.github.wiiznokes.gitnote.data.StartupSyncState
+import io.github.wiiznokes.gitnote.avisospx.AvisosSpxScreen
 import io.github.wiiznokes.gitnote.ui.destination.AppDestination
 import io.github.wiiznokes.gitnote.ui.destination.EditParams
 import io.github.wiiznokes.gitnote.ui.destination.SettingsDestination
@@ -123,6 +124,9 @@ fun AppScreen(
                     onMaterialsClick = {
                         navController.navigate(AppDestination.Materials())
                     },
+                    onAvisosSpxClick = {
+                        navController.navigate(AppDestination.AvisosSpx)
+                    },
                 )
             }
 
@@ -131,6 +135,8 @@ fun AppScreen(
             is AppDestination.LessonHistory -> LessonHistoryScreen(onBack = { navController.pop() })
 
             is AppDestination.Triade -> TriadeScreen(onBack = { navController.pop() })
+
+            is AppDestination.AvisosSpx -> AvisosSpxScreen(onBack = { navController.pop() })
 
             is AppDestination.Materials -> MaterialsScreen(
                 onBack = { navController.pop() },
@@ -213,6 +219,7 @@ private object AppNavTransitionSpec : NavTransitionSpec<AppDestination> {
             AppDestination.Home -> crossFade()
             AppDestination.SendLesson,
             AppDestination.LessonHistory,
+            AppDestination.AvisosSpx,
             AppDestination.Triade -> crossFade()
             is AppDestination.Materials -> crossFade()
             is AppDestination.Edit -> crossFade()
